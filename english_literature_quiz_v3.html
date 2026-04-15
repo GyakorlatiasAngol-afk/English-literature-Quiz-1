@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Literature Quiz</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Georgia, "Times New Roman", serif;
+    background: #FDF6E3;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem 3rem;
+  }
+
+  .page-pattern {
+    position: fixed; inset: 0; z-index: -1; opacity: 0.07;
+    background-image:
+      repeating-linear-gradient(0deg, #8B4513 0 1px, transparent 1px 80px),
+      repeating-linear-gradient(90deg, #8B4513 0 1px, transparent 1px 80px);
+  }
+
+  .wrap { width: 100%; max-width: 700px; position: relative; z-index: 0; }
+
+  .banner {
+    background: #2C1A0E;
+    border-radius: 20px;
+    padding: 2.5rem 2rem 2rem;
+    margin-bottom: 1.5rem;
+    border: 2px solid #8B4513;
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+  }
+  .banner::before {
+    content: "";
+    position: absolute; top: 0; left: 0; right: 0; height: 5px;
+    background: repeating-linear-gradient(90deg, #8B4513 0 25%, #D4A017 25% 50%, #8B4513 50% 75%, #D4A017 75% 100%);
+  }
+
+  .quill-wrap { display: flex; justify-content: center; margin-bottom: 1.25rem; }
+
+  .banner-eyebrow {
+    font-family: Arial, sans-serif; font-size: 11px;
+    color: #D4A017; letter-spacing: 4px; text-transform: uppercase; margin-bottom: 10px; font-weight: bold;
+  }
+  .banner-title {
+    font-family: "Palatino Linotype", Palatino, Georgia, serif;
+    font-size: 36px; font-weight: normal; color: #FDF6E3;
+    letter-spacing: 1px; line-height: 1.2; margin-bottom: 6px;
+  }
+  .banner-rule { width: 100px; height: 2px; background: #D4A017; margin: 12px auto; }
+  .banner-sub {
+    font-family: Arial, sans-serif; font-size: 12px;
+    color: #C8934A; letter-spacing: 2px; text-transform: uppercase; font-weight: bold;
+  }
+  .banner-pills { display: flex; justify-content: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .banner-pill {
+    font-family: Arial, sans-serif; font-size: 11px; color: #D4A017;
+    background: #1a0f06; border: 1px solid #8B4513; border-radius: 99px;
+    padding: 4px 14px; letter-spacing: 0.5px; font-weight: bold;
+  }
+
+  .dots-row { display: flex; justify-content: center; gap: 5px; margin-bottom: 1rem; flex-wrap: wrap; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #E8D5A0; border: 1.5px solid #C8A84B; transition: all .35s; }
+  .dot.correct  { background: #2E7D0A; border-color: #3B9E11; }
+  .dot.wrong    { background: #B01A1A; border-color: #D42020; }
+  .dot.current  { border: 2.5px solid #8B4513; background: #FDF6E3; }
+
+  .prog-wrap { background: #E8D5A0; border-radius: 99px; height: 5px; margin-bottom: 6px; }
+  .prog-fill { height: 5px; border-radius: 99px; background: #8B4513; transition: width .5s ease; }
+  .prog-label {
+    font-family: Arial, sans-serif; font-size: 12px; color: #6B3A10;
+    text-align: right; margin-bottom: 1.25rem; font-weight: bold;
+  }
+
+  .q-card {
+    background: #FFFEF8;
+    border: 1.5px solid #C8A84B;
+    border-top: 4px solid #8B4513;
+    border-radius: 16px;
+    padding: 1.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .era-row { display: flex; align-items: center; gap: 8px; margin-bottom: 1rem; flex-wrap: wrap; }
+  .era-badge {
+    font-family: Arial, sans-serif; font-size: 10px; font-weight: bold;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    padding: 4px 12px; border-radius: 99px;
+    background: #FDF0C8; color: #5C2A00; border: 1.5px solid #C8A84B;
+  }
+  .genre-badge {
+    font-family: Arial, sans-serif; font-size: 10px; font-weight: bold;
+    letter-spacing: 1px; text-transform: uppercase;
+    padding: 3px 10px; border-radius: 99px;
+    background: #EDE0FF; color: #3B1A7A; border: 1.5px solid #8B6ACC;
+  }
+  .diff-badge {
+    font-family: Arial, sans-serif; font-size: 10px; font-weight: bold;
+    letter-spacing: 1px; text-transform: uppercase; padding: 3px 10px; border-radius: 99px;
+  }
+  .diff-easy   { background: #D6F0C0; color: #1A4A00; border: 1.5px solid #3B9E11; }
+  .diff-medium { background: #FFE8B0; color: #5C2A00; border: 1.5px solid #C88A0A; }
+  .diff-hard   { background: #FFD0D0; color: #6A0000; border: 1.5px solid #CC2020; }
+
+  .q-num  { font-family: Arial, sans-serif; font-size: 13px; color: #8B4513; font-weight: bold; }
+  .q-year { font-family: Arial, sans-serif; font-size: 12px; color: #8B4513; margin-left: auto; letter-spacing: 0.5px; font-style: italic; font-weight: bold; }
+
+  .q-text {
+    font-size: 20px; color: #1A0A00; line-height: 1.6; font-weight: normal;
+    font-family: "Palatino Linotype", Palatino, Georgia, serif;
+  }
+
+  .opts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 1.5rem; }
+  @media (max-width: 500px) { .opts-grid { grid-template-columns: 1fr; } }
+
+  .opt-btn {
+    background: #FDF6E3; border: 1.5px solid #C8A84B;
+    border-radius: 10px; padding: 0.85rem 1rem;
+    font-family: Arial, sans-serif; font-size: 14px; color: #2C1000;
+    cursor: pointer; text-align: left; line-height: 1.45;
+    transition: all .18s; display: flex; align-items: flex-start; gap: 10px; font-weight: bold;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: #8B4513; background: #FFFEF8; color: #1A0A00; transform: translateY(-1px); }
+  .opt-btn:active:not(:disabled) { transform: translateY(0); }
+
+  .opt-letter {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 24px; height: 24px; border-radius: 50%;
+    border: 1.5px solid #C8A84B; font-size: 12px; font-weight: bold;
+    color: #6B3A10; flex-shrink: 0; margin-top: 1px; transition: all .18s;
+    font-family: Georgia, serif; background: #FDF0C8;
+  }
+  .opt-btn:hover:not(:disabled) .opt-letter { border-color: #8B4513; color: #8B4513; background: #FFE8B0; }
+  .opt-btn.reveal  { background: #D6F0C0; border-color: #2E7D0A; color: #0A2A00; }
+  .opt-btn.reveal .opt-letter { background: #2E7D0A; color: #D6F0C0; border-color: #2E7D0A; }
+  .opt-btn.wrong   { background: #FFD0D0; border-color: #B01A1A; color: #4A0000; }
+  .opt-btn.wrong .opt-letter { background: #B01A1A; color: #FFD0D0; border-color: #B01A1A; }
+  .opt-btn:disabled { cursor: not-allowed; transform: none; }
+
+  .feedback {
+    margin-top: 1rem; padding: 1rem 1.1rem; border-radius: 10px;
+    font-family: Arial, sans-serif; font-size: 14px; line-height: 1.7;
+  }
+  .feedback.correct { background: #D6F0C0; color: #0A2A00; border: 1.5px solid #2E7D0A; }
+  .feedback.wrong   { background: #FFD0D0; color: #4A0000; border: 1.5px solid #B01A1A; }
+  .feedback-head { font-weight: bold; margin-bottom: 6px; font-size: 15px; }
+  .feedback-quote {
+    display: block; margin-top: 10px; padding: 8px 14px;
+    border-left: 3px solid currentColor;
+    font-style: italic; font-family: "Palatino Linotype", Palatino, Georgia, serif;
+    font-size: 14px; line-height: 1.6;
+  }
+
+  .nav-row { display: flex; justify-content: space-between; align-items: center; margin-top: 0.75rem; }
+  .score-lbl { font-family: Arial, sans-serif; font-size: 13px; color: #5C2A00; font-weight: bold; }
+  .score-lbl strong { color: #8B4513; font-size: 15px; }
+  .next-btn {
+    background: #2C1A0E; color: #FDF6E3; border: none;
+    border-radius: 8px; padding: 11px 26px;
+    font-family: Arial, sans-serif; font-size: 14px;
+    cursor: pointer; letter-spacing: 0.4px; transition: background .2s; font-weight: bold;
+  }
+  .next-btn:hover { background: #8B4513; }
+  .next-btn:disabled { opacity: .3; cursor: not-allowed; background: #2C1A0E; }
+
+  .results-card { background: #FFFEF8; border: 1.5px solid #C8A84B; border-radius: 20px; overflow: hidden; }
+  .res-top {
+    background: #2C1A0E; padding: 2.5rem 2rem 2rem; text-align: center;
+    border-bottom: 2px solid #8B4513; position: relative;
+  }
+  .res-top::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 5px;
+    background: repeating-linear-gradient(90deg, #8B4513 0 25%, #D4A017 25% 50%, #8B4513 50% 75%, #D4A017 75% 100%);
+  }
+  .res-quill { display: flex; justify-content: center; margin-bottom: 1rem; }
+  .res-score {
+    font-family: "Palatino Linotype", Palatino, Georgia, serif;
+    font-size: 68px; color: #FDF6E3; line-height: 1; font-weight: normal;
+  }
+  .res-pct { font-family: Arial, sans-serif; font-size: 13px; color: #D4A017; letter-spacing: 2px; text-transform: uppercase; margin-top: 6px; font-weight: bold; }
+
+  .res-body { padding: 1.75rem; background: #FFFEF8; }
+
+  .medals-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 1.25rem; }
+  .medal { background: #FDF6E3; border-radius: 10px; padding: 1rem; text-align: center; border: 1.5px solid #C8A84B; }
+  .medal-num { font-family: Georgia, serif; font-size: 30px; font-weight: normal; }
+  .medal-num.c { color: #2E7D0A; }
+  .medal-num.w { color: #B01A1A; }
+  .medal-num.p { color: #8B4513; }
+  .medal-lbl { font-family: Arial, sans-serif; font-size: 11px; color: #5C2A00; letter-spacing: 1.5px; text-transform: uppercase; margin-top: 4px; font-weight: bold; }
+
+  .res-bar-wrap { margin-bottom: 1.5rem; }
+  .res-bar-bg { background: #E8D5A0; border-radius: 99px; height: 9px; }
+  .res-bar-fill { height: 9px; border-radius: 99px; background: #8B4513; transition: width 1.2s ease; }
+  .res-bar-labels { display: flex; justify-content: space-between; font-family: Arial, sans-serif; font-size: 12px; color: #5C2A00; margin-top: 5px; font-weight: bold; }
+
+  .res-breakdown { margin-bottom: 1.5rem; }
+  .res-breakdown-title { font-family: Arial, sans-serif; font-size: 12px; color: #5C2A00; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 10px; font-weight: bold; }
+  .era-score-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .era-score-name { font-family: Arial, sans-serif; font-size: 13px; color: #3C1A00; min-width: 140px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: bold; }
+  .era-score-bar-bg { flex: 1; background: #E8D5A0; border-radius: 99px; height: 6px; }
+  .era-score-bar-fill { height: 6px; border-radius: 99px; transition: width 1s ease; }
+  .era-score-bar-fill.full { background: #2E7D0A; }
+  .era-score-bar-fill.part { background: #8B4513; }
+  .era-score-bar-fill.zero { background: #C8A84B; }
+  .era-score-val { font-family: Arial, sans-serif; font-size: 12px; color: #5C2A00; min-width: 30px; text-align: right; font-weight: bold; }
+
+  .res-title { font-family: "Palatino Linotype", Palatino, Georgia, serif; font-size: 24px; color: #1A0A00; text-align: center; margin-bottom: 8px; font-weight: normal; }
+  .res-sub { font-family: Arial, sans-serif; font-size: 14px; color: #3C1A00; text-align: center; line-height: 1.7; margin-bottom: 1.5rem; max-width: 460px; margin-left: auto; margin-right: auto; }
+
+  .restart-btn {
+    display: block; width: 100%; background: #2C1A0E; color: #FDF6E3;
+    border: none; border-radius: 10px; padding: 14px;
+    font-family: Arial, sans-serif; font-size: 15px; cursor: pointer;
+    letter-spacing: 0.5px; transition: background .2s; font-weight: bold;
+  }
+  .restart-btn:hover { background: #8B4513; }
+
+  .footer { text-align: center; margin-top: 1.5rem; font-family: Georgia, serif; font-size: 13px; color: #8B4513; letter-spacing: 0.3px; font-style: italic; padding-bottom: 1rem; font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="page-pattern"></div>
+
+<div class="wrap">
+
+  <div class="banner">
+    <div class="quill-wrap">
+      <svg width="72" height="72" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="36" cy="36" r="34" stroke="#5a3a1a" stroke-width="1"/>
+        <ellipse cx="36" cy="36" r="22" ry="22" fill="#1a0f06"/>
+        <path d="M52 14 C48 18 30 38 22 58 C26 52 32 44 34 40 C30 42 26 44 22 58 C28 48 36 36 44 26 Z" fill="#C8A84B" opacity="0.95"/>
+        <path d="M52 14 C50 16 46 20 44 26 L34 40 C36 36 40 28 44 26 C46 20 50 16 52 14Z" fill="#F5E6C8" opacity="0.5"/>
+        <line x1="34" y1="40" x2="22" y2="58" stroke="#8B6914" stroke-width="1" stroke-dasharray="2,2"/>
+        <circle cx="22" cy="58" r="2" fill="#C8A84B"/>
+      </svg>
+    </div>
+    <div class="banner-eyebrow">A literary journey</div>
+    <h1 class="banner-title">English Literature Quiz</h1>
+    <div class="banner-rule"></div>
+    <div class="banner-sub">From Chaucer to the present day</div>
+    <div class="banner-pills">
+      <span class="banner-pill">16 questions</span>
+      <span class="banner-pill">Poetry, prose &amp; drama</span>
+      <span class="banner-pill">Three difficulty levels</span>
+    </div>
+  </div>
+
+  <div id="app"></div>
+
+  <div class="footer">"The reading of all good books is like a conversation with the finest minds." — Descartes</div>
+</div>
+
+<script>
+const QS = [
+  {
+    era:"Medieval", year:"c. 1387", diff:"easy", genre:"Poetry",
+    q:"Geoffrey Chaucer's Canterbury Tales follows pilgrims travelling to the shrine of which saint in Canterbury?",
+    opts:["St Augustine","St Cuthbert","Thomas Becket","St Dunstan"],
+    a:2,
+    fb:"The pilgrims travel to the shrine of Thomas Becket, the Archbishop of Canterbury murdered in 1170. Chaucer's masterstroke was using the journey as a frame for 24 extraordinary tales told by pilgrims from every walk of life — knight, miller, nun, merchant.",
+    quote:"\"Whan that Aprill with his shoures soote / The droghte of March hath perced to the roote...\" — Chaucer, The Canterbury Tales"
+  },
+  {
+    era:"Medieval", year:"c. 1370–1390", diff:"hard", genre:"Poetry",
+    q:"Which anonymous 14th-century alliterative poem follows a knight's test of honesty and courage against a supernatural green challenger?",
+    opts:["Piers Plowman","Sir Gawain and the Green Knight","The Owl and the Nightingale","Pearl"],
+    a:1,
+    fb:"Sir Gawain and the Green Knight is one of the great masterpieces of Middle English literature. A mysterious green knight rides into Camelot and challenges any knight to a beheading game. Gawain's honour, courage and honesty are put to the ultimate test.",
+    quote:null
+  },
+  {
+    era:"Elizabethan", year:"c. 1599–1601", diff:"easy", genre:"Drama",
+    q:"Shakespeare's Hamlet features the soliloquy beginning 'To be, or not to be.' What is Hamlet's central dilemma in this speech?",
+    opts:["Whether to marry Ophelia","Whether to endure suffering or take action — even in death","Whether to flee Denmark or stay","Whether to trust his father's ghost"],
+    a:1,
+    fb:"The soliloquy wrestles with the fundamental question of existence — whether it is nobler to suffer life's pain or to end it. It is perhaps the most analysed speech in all of literature, resonating across 400 years of human experience.",
+    quote:"\"To be, or not to be, that is the question.\" — Shakespeare, Hamlet"
+  },
+  {
+    era:"Elizabethan", year:"1590–1596", diff:"medium", genre:"Poetry",
+    q:"Edmund Spenser's vast allegorical epic The Faerie Queene was dedicated to which monarch, who appears as Gloriana?",
+    opts:["Mary I","Elizabeth I","James I","Henry VIII"],
+    a:1,
+    fb:"Spenser dedicated his epic allegory to Elizabeth I, casting her as the Faerie Queene. Each of the six completed books follows a knight embodying a virtue — Holiness, Temperance, Chastity and others. The full twelve-book plan was never finished.",
+    quote:null
+  },
+  {
+    era:"Jacobean", year:"1611", diff:"medium", genre:"Drama",
+    q:"Shakespeare's final solo-authored play — widely seen as his farewell to the stage — is which work?",
+    opts:["The Winter's Tale","Cymbeline","The Tempest","Pericles"],
+    a:2,
+    fb:"The Tempest is thought to be Shakespeare's theatrical farewell. Its magician-protagonist Prospero, who shapes reality through art, is widely read as Shakespeare's self-portrait. When Prospero drowns his book, so too does Shakespeare retire his quill.",
+    quote:"\"We are such stuff / As dreams are made on, and our little life / Is rounded with a sleep.\" — Shakespeare, The Tempest"
+  },
+  {
+    era:"17th Century", year:"1667", diff:"medium", genre:"Poetry",
+    q:"John Milton, writing while completely blind, composed which epic poem retelling the story of Adam and Eve's fall from Eden?",
+    opts:["Paradise Regained","Comus","Paradise Lost","Lycidas"],
+    a:2,
+    fb:"Paradise Lost is considered one of the greatest poems in the English language. Milton dictated it to his daughters. His Satan — proud, eloquent, defiant — is one of literature's most compelling and complex creations.",
+    quote:"\"Better to reign in Hell, than serve in Heav'n.\" — Milton, Paradise Lost"
+  },
+  {
+    era:"18th Century", year:"1719", diff:"easy", genre:"Novel",
+    q:"Daniel Defoe's Robinson Crusoe follows a castaway who spends 28 years on a deserted island. What is the name of his island companion?",
+    opts:["Sunday","Friday","Wednesday","Saturday"],
+    a:1,
+    fb:"Crusoe names his companion Friday — after the day of the week on which he was rescued. Robinson Crusoe, published in 1719, is credited as one of the founding texts of the English novel, blending adventure, realism and moral reflection.",
+    quote:null
+  },
+  {
+    era:"18th Century", year:"1726", diff:"medium", genre:"Novel",
+    q:"In Jonathan Swift's Gulliver's Travels, which fictional land features tiny people just six inches tall — satirising English political life?",
+    opts:["Brobdingnag","Laputa","Lilliput","Houyhnhnm"],
+    a:2,
+    fb:"Lilliput satirises the petty squabbles of English politics — the conflict over which end of a boiled egg to crack mocked the bitter disputes between Whigs and Tories. Swift's genius was disguising savage criticism as children's adventure.",
+    quote:null
+  },
+  {
+    era:"Romantic", year:"1818", diff:"easy", genre:"Novel",
+    q:"Mary Shelley wrote Frankenstein at just 18 years old. What revealing subtitle did she give it?",
+    opts:["The New Prometheus","The Modern Prometheus","The Unbound Prometheus","The Lost Prometheus"],
+    a:1,
+    fb:"Frankenstein; or, The Modern Prometheus was conceived during a ghost-story competition at the Villa Diodati in Switzerland in 1816. The subtitle alludes to the Greek titan who gave fire to humanity and was punished — just as Frankenstein is punished for his overreaching.",
+    quote:null
+  },
+  {
+    era:"Romantic", year:"1819", diff:"medium", genre:"Poetry",
+    q:"John Keats's Ode on a Grecian Urn opens with the words \"Thou still unravish'd bride of quietness.\" What famous paradox does it end with?",
+    opts:["\"Death is life, life is death\"","\"Beauty is truth, truth beauty\"","\"Art endures, life fades\"","\"Silence speaks, speech silences\""],
+    a:1,
+    fb:"The ode meditates on art, beauty and mortality. The urn — frozen in time — is both enviable and tragic: its figures will never age, but will never fully live. Its closing lines are among the most debated in all of English poetry.",
+    quote:"\"Beauty is truth, truth beauty — that is all / Ye know on earth, and all ye need to know.\" — Keats"
+  },
+  {
+    era:"Victorian", year:"1847", diff:"easy", genre:"Novel",
+    q:"Charlotte Brontë's Jane Eyre conceals a dark secret at Thornfield Hall. What is Mr Rochester hiding?",
+    opts:["A murdered first wife","His mad first wife, Bertha Mason","An illegitimate child","A criminal past in the colonies"],
+    a:1,
+    fb:"Bertha Mason — Rochester's first wife, driven to madness — is locked in the attic of Thornfield Hall. Her existence prevents Rochester's marriage to Jane. The novel inspired Jean Rhys's prequel Wide Sargasso Sea, which retells the story from Bertha's own perspective.",
+    quote:"\"Reader, I married him.\" — Charlotte Brontë, Jane Eyre"
+  },
+  {
+    era:"Victorian", year:"1860–1861", diff:"medium", genre:"Novel",
+    q:"In Great Expectations, Pip discovers he has a secret benefactor funding his gentlemanly education. Who is eventually revealed to be his patron?",
+    opts:["Miss Havisham","Jaggers the lawyer","Abel Magwitch the convict","Herbert Pocket"],
+    a:2,
+    fb:"Abel Magwitch — the terrifying convict Pip helped as a child on the marshes — has been secretly funding Pip's education from Australia. Pip, who assumed his benefactor was the eccentric Miss Havisham, must confront what true loyalty and gratitude really mean.",
+    quote:null
+  },
+  {
+    era:"Modernist", year:"1922", diff:"hard", genre:"Novel",
+    q:"James Joyce's Ulysses unfolds entirely within a single day — 16 June 1904 — in which city, now celebrated annually as Bloomsday?",
+    opts:["London","Dublin","Edinburgh","Paris"],
+    a:1,
+    fb:"Ulysses unfolds entirely in Dublin. Joyce parallels Homer's Odyssey: Leopold Bloom is Ulysses, his wife Molly is Penelope, Stephen Dedalus is Telemachus. It was banned in the US and UK for years on grounds of obscenity.",
+    quote:null
+  },
+  {
+    era:"Modernist", year:"1925", diff:"medium", genre:"Novel",
+    q:"Virginia Woolf's Mrs Dalloway follows a single day in London. Which groundbreaking literary technique did Woolf use to move between characters' inner lives?",
+    opts:["Unreliable narrator","Stream of consciousness","Epistolary narration","Magic realism"],
+    a:1,
+    fb:"Woolf's stream of consciousness flows seamlessly between characters' thoughts, memories and perceptions, with no boundary between past and present. It was a revolutionary departure from Victorian realism and permanently changed the possibilities of the novel.",
+    quote:"\"For nothing was simply one thing.\" — Virginia Woolf, To the Lighthouse"
+  },
+  {
+    era:"20th Century", year:"1949", diff:"easy", genre:"Novel",
+    q:"George Orwell's Nineteen Eighty-Four introduced which all-seeing totalitarian ruler, now a byword for surveillance and oppression?",
+    opts:["The Grand Inquisitor","The Chairman","Big Brother","The Party Leader"],
+    a:2,
+    fb:"Big Brother — ever-present on telescreens, never seen in person — embodies the logic of a surveillance state where even thought is controlled. Orwell wrote the novel while gravely ill on the Scottish island of Jura. His coinage — doublethink, unperson, Newspeak — has entered the English language.",
+    quote:"\"Big Brother is watching you.\" — George Orwell, Nineteen Eighty-Four"
+  },
+  {
+    era:"Post-War", year:"1954", diff:"medium", genre:"Novel",
+    q:"William Golding's Lord of the Flies ends with the boys rescued — but devastated. What does the pig's head on a stick, the 'lord of the flies', symbolise?",
+    opts:["The cruelty of the adult world","The innate capacity for evil within human nature","The failure of democracy","The violence of colonialism"],
+    a:1,
+    fb:"The pig's head represents the darkness within human nature itself. Golding, who served in World War II, wrote the novel as a direct riposte to Ballantyne's optimistic Coral Island, arguing that civilisation is a fragile veneer over humanity's savage core.",
+    quote:null
+  }
+];
+
+const L = ['A','B','C','D'];
+let cur=0, sel=null, ans=[], score=0;
+
+function render(){
+  const app = document.getElementById('app');
+  if(cur >= QS.length){ showResults(app); return; }
+  const q = QS[cur];
+  const done = ans[cur] !== undefined;
+  const pct = Math.round((cur / QS.length) * 100);
+
+  const dots = QS.map((_,i) => {
+    let c = 'dot';
+    if(i===cur) c += ' current';
+    else if(ans[i]===true) c += ' correct';
+    else if(ans[i]===false) c += ' wrong';
+    return `<div class="${c}"></div>`;
+  }).join('');
+
+  const opts = q.opts.map((o,i) => {
+    let c = 'opt-btn';
+    if(done){
+      if(i===q.a) c += ' reveal';
+      else if(i===sel && sel!==q.a) c += ' wrong';
+    }
+    return `<button class="${c}" onclick="pick(${i})" ${done?'disabled':''}><span class="opt-letter">${L[i]}</span>${o}</button>`;
+  }).join('');
+
+  let fb = '';
+  if(done){
+    const ok = ans[cur];
+    const quoteHtml = q.quote ? `<span class="feedback-quote">${q.quote}</span>` : '';
+    fb = `<div class="feedback ${ok?'correct':'wrong'}">
+      <div class="feedback-head">${ok ? '&#10003;&nbsp; Correct!' : '&#10007;&nbsp; Not quite.'}</div>
+      ${q.fb}${quoteHtml}
+    </div>`;
+  }
+
+  const diffCls   = {easy:'diff-easy', medium:'diff-medium', hard:'diff-hard'}[q.diff];
+  const diffLabel = {easy:'Easy', medium:'Medium', hard:'Hard'}[q.diff];
+
+  app.innerHTML = `
+    <div class="dots-row">${dots}</div>
+    <div class="prog-wrap"><div class="prog-fill" style="width:${pct}%"></div></div>
+    <div class="prog-label">Question ${cur+1} of ${QS.length}</div>
+    <div class="q-card">
+      <div class="era-row">
+        <span class="era-badge">${q.era}</span>
+        <span class="genre-badge">${q.genre}</span>
+        <span class="diff-badge ${diffCls}">${diffLabel}</span>
+        <span class="q-num">Q${cur+1}</span>
+        <span class="q-year">${q.year}</span>
+      </div>
+      <div class="q-text">${q.q}</div>
+      <div class="opts-grid">${opts}</div>
+      ${fb}
+    </div>
+    <div class="nav-row">
+      <span class="score-lbl">Score: <strong>${score}</strong> / ${Object.keys(ans).length}</span>
+      <button class="next-btn" onclick="nextQ()" ${!done?'disabled':''}>
+        ${cur < QS.length-1 ? 'Next question &rarr;' : 'See results &rarr;'}
+      </button>
+    </div>`;
+}
+
+function pick(i){
+  if(ans[cur]!==undefined) return;
+  sel = i;
+  const ok = i === QS[cur].a;
+  ans[cur] = ok;
+  if(ok) score++;
+  render();
+}
+
+function nextQ(){
+  if(ans[cur]===undefined) return;
+  cur++; sel=null; render();
+}
+
+function restart(){ cur=0; sel=null; ans=[]; score=0; render(); }
+
+function showResults(app){
+  const total = QS.length;
+  const pct = Math.round((score/total)*100);
+  const wrong = total - score;
+
+  const eraMap = {};
+  QS.forEach((q,i) => {
+    if(!eraMap[q.era]) eraMap[q.era] = {total:0, correct:0};
+    eraMap[q.era].total++;
+    if(ans[i]===true) eraMap[q.era].correct++;
+  });
+
+  const eraRows = Object.entries(eraMap).map(([era, d]) => {
+    const ep = Math.round((d.correct/d.total)*100);
+    const fillCls = ep===100 ? 'full' : ep===0 ? 'zero' : 'part';
+    return `<div class="era-score-row">
+      <span class="era-score-name">${era}</span>
+      <div class="era-score-bar-bg"><div class="era-score-bar-fill ${fillCls}" id="ebar-${era.replace(/\W/g,'')}" style="width:0%"></div></div>
+      <span class="era-score-val">${d.correct}/${d.total}</span>
+    </div>`;
+  }).join('');
+
+  let title, sub;
+  if(pct===100){ title="A true master of English letters!"; sub="Flawless — from Chaucer's pilgrims to Golding's island. You have read widely and remembered brilliantly. The literary establishment salutes you."; }
+  else if(pct>=87){ title="Outstanding — a well-read mind!"; sub="An excellent sweep from medieval to modern. You clearly love literature. Only a handful of the trickiest questions caught you out."; }
+  else if(pct>=68){ title="A fine literary sensibility!"; sub="You know your Shakespeare from your Shelley, your Austen from your Orwell. A few gaps remain, but your knowledge of the English canon is genuinely impressive."; }
+  else if(pct>=50){ title="The library calls!"; sub="A solid foundation — but English literature has centuries of extraordinary riches still to explore. Revisit the eras where you stumbled and try again."; }
+  else{ title="A reader in the making!"; sub="Every great reader starts somewhere. From Chaucer to Woolf, from Milton to Orwell — 600 years of the finest writing in the world awaits you. Give it another go!"; }
+
+  app.innerHTML = `
+    <div class="results-card">
+      <div class="res-top">
+        <div class="res-quill">
+          <svg width="56" height="56" viewBox="0 0 56 56" fill="none">
+            <circle cx="28" cy="28" r="26" stroke="#5a3a1a" stroke-width="1"/>
+            <path d="M42 10 C38 14 22 30 14 48 C18 42 24 34 26 30 C22 32 18 34 14 48 C20 38 28 26 36 18 Z" fill="#C8A84B" opacity="0.9"/>
+            <path d="M42 10 C40 12 36 16 34 20 L26 30 C28 26 32 20 36 18 Z" fill="#F5E6C8" opacity="0.5"/>
+            <circle cx="14" cy="48" r="2" fill="#C8A84B"/>
+          </svg>
+        </div>
+        <div class="res-score">${score} / ${total}</div>
+        <div class="res-pct">${pct}% correct</div>
+      </div>
+      <div class="res-body">
+        <div class="medals-grid">
+          <div class="medal"><div class="medal-num c">${score}</div><div class="medal-lbl">Correct</div></div>
+          <div class="medal"><div class="medal-num w">${wrong}</div><div class="medal-lbl">Incorrect</div></div>
+          <div class="medal"><div class="medal-num p">${pct}%</div><div class="medal-lbl">Score</div></div>
+        </div>
+        <div class="res-bar-wrap">
+          <div class="res-bar-bg"><div class="res-bar-fill" id="rbar" style="width:0%"></div></div>
+          <div class="res-bar-labels"><span>0%</span><span>100%</span></div>
+        </div>
+        <div class="res-breakdown">
+          <div class="res-breakdown-title">Performance by era</div>
+          ${eraRows}
+        </div>
+        <div class="res-title">${title}</div>
+        <div class="res-sub">${sub}</div>
+        <button class="restart-btn" onclick="restart()">Take the quiz again</button>
+      </div>
+    </div>`;
+
+  setTimeout(() => {
+    const rb = document.getElementById('rbar');
+    if(rb) rb.style.width = pct + '%';
+    Object.entries(eraMap).forEach(([era, d]) => {
+      const ep = Math.round((d.correct/d.total)*100);
+      const el = document.getElementById('ebar-' + era.replace(/\W/g,''));
+      if(el) el.style.width = (ep===0 ? 8 : ep) + '%';
+    });
+  }, 150);
+}
+
+render();
+</script>
+</body>
+</html>
